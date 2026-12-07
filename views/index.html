@@ -1,0 +1,1885 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Career Application</title>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@100;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Poppins", sans-serif;
+        }
+
+        .form-container {
+            width: 100%;
+        }
+
+        form {
+            margin: 0 0 2em;
+        }
+
+        /* =====================================
+           FORM ROW
+        ===================================== */
+
+        .form-boxx {
+            display: flex;
+            align-items: flex-start;
+            width: 100%;
+            gap: 15px;
+        }
+
+        .form-row {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            margin-bottom: 15px;
+            text-align: left;
+            width: 100%;
+        }
+
+        /* =====================================
+           INPUTS
+        ===================================== */
+
+        .form-row input[type="text"],
+        .form-row input[type="email"],
+        .form-row input[type="tel"],
+        .form-row select {
+
+            width: 100%;
+
+            padding: 10px;
+
+            border: 1px solid #ccc;
+
+            border-radius: 5px;
+
+            background-color: #f9f9f9;
+
+            font-size: 13px;
+
+            color: #333;
+
+            display: block;
+
+            outline: 0;
+
+            transition:
+                border-color 0.2s ease,
+                box-shadow 0.2s ease;
+        }
+
+        .form-row input:focus,
+        .form-row select:focus {
+
+            border-color: #d7212a;
+
+            box-shadow:
+                0 0 0 2px rgba(215, 33, 42, 0.1);
+        }
+
+        /* =====================================
+           ERROR INPUT
+        ===================================== */
+
+        .input-error {
+
+            border-color: #d7212a !important;
+
+            background-color: #fff7f7 !important;
+        }
+
+        .error-message {
+
+            display: none;
+
+            color: #d7212a;
+
+            font-size: 11px;
+
+            margin-top: 5px;
+        }
+
+        .error-message.show {
+
+            display: block;
+        }
+
+        /* =====================================
+           FILE UPLOAD
+        ===================================== */
+
+        .file-upload-container {
+
+            border: 2px dashed #d1d5db;
+
+            border-radius: 8px;
+
+            padding: 20px;
+
+            text-align: center;
+
+            background-color: #f9fafb;
+
+            margin-bottom: 15px;
+        }
+
+        .file-upload-container p {
+
+            margin: 10px 0;
+
+            font-size: 18px;
+        }
+
+        .file-info {
+
+            font-size: 12px !important;
+
+            color: #52677f;
+
+            margin-top: 8px;
+        }
+
+        input[type="file"] {
+
+            display: none;
+        }
+
+        /* =====================================
+           BROWSE BUTTON
+        ===================================== */
+
+        .browse-btn {
+    background: #f9fafb;
+    color: #3d3d3d;
+    border: 1px solid #9f9f9f;
+    border-radius: 25px;
+    cursor: pointer;
+    padding: 0 25px;
+    height: 40px;
+    font-size: 13px;
+    transition: background-color 0.2s ease;
+}
+
+        .browse-btn:hover {
+color: #fff;
+            background: #444;
+        }
+
+        /* =====================================
+           PROGRESS
+        ===================================== */
+
+        .progress-container {
+
+            margin-top: 15px;
+
+            margin-bottom: 15px;
+
+            display: none;
+
+            width: 100%;
+        }
+
+        .progress-container p {
+
+            font-size: 12px;
+
+            line-height: 20px;
+
+            color: #52677f;
+
+            margin-bottom: 5px;
+        }
+
+        .progress-bar {
+
+            width: 100%;
+
+            height: 10px;
+
+            background: #e5e7eb;
+
+            border-radius: 10px;
+
+            overflow: hidden;
+        }
+
+        .progress-fill {
+
+            height: 100%;
+
+            width: 0%;
+
+            background:
+                linear-gradient(90deg,
+                    #d7212a,
+                    #df5158);
+
+            text-align: center;
+
+            color: white;
+
+            font-size: 9px;
+
+            line-height: 10px;
+
+            transition:
+                width 0.2s ease;
+        }
+
+        /* =====================================
+           BUTTONS
+        ===================================== */
+
+        .button-row {
+
+            display: flex;
+
+            flex-direction: row;
+
+            align-items: center;
+
+            gap: 8px;
+        }
+
+        .apply-btn,
+        .reset-btn {
+
+            background-color: #d7212a;
+
+            color: white;
+
+            padding: 10px 30px;
+
+            border: none;
+
+            border-radius: 27px;
+
+            cursor: pointer;
+
+            transition:
+                background-color 0.3s ease;
+
+            font-size: 12px;
+
+            font-weight: 500;
+        }
+
+        .apply-btn:hover {
+
+            background-color: #b91c24;
+        }
+
+        .reset-btn {
+
+            background-color: #212121;
+        }
+
+        .reset-btn:hover {
+
+            background-color: #000;
+        }
+
+        .apply-btn:disabled {
+
+            background-color: #999;
+
+            cursor: not-allowed;
+        }
+
+        /* =====================================
+           FORM ERROR
+        ===================================== */
+
+        .form-error {
+
+            display: none;
+
+            padding: 10px 15px;
+
+            border-radius: 5px;
+
+            font-size: 13px;
+
+            margin-bottom: 15px;
+
+            background: #fff0f0;
+
+            color: #d7212a;
+
+            border: 1px solid #f3b5b8;
+        }
+
+        .form-error.show {
+
+            display: block;
+        }
+
+        /* =====================================
+           FOOTER
+        ===================================== */
+
+        .career-footer {
+
+            margin-top: 25px;
+
+            padding-top: 18px;
+
+            border-top:
+                1px solid #d9dfe6;
+
+            text-align: center;
+        }
+
+        .career-footer p {
+    max-width: 900px;
+    margin: 0 auto;
+    font-size: 16px;
+    line-height: 1.6;
+    color: #585858;
+}
+
+        /* =====================================
+           THANK YOU POPUP
+        ===================================== */
+
+        .thank-you-overlay {
+
+            position: fixed;
+
+            inset: 0;
+
+            width: 100%;
+
+            height: 100%;
+
+            background:
+                rgba(0, 0, 0, 0.60);
+
+            display: none;
+
+            align-items: center;
+
+            justify-content: center;
+
+            z-index: 99999;
+
+            padding: 20px;
+        }
+
+        .thank-you-overlay.show {
+
+            display: flex;
+        }
+
+        .thank-you-popup {
+
+            position: relative;
+
+            width: 100%;
+
+            max-width: 450px;
+
+            background: #ffffff;
+
+            border-radius: 15px;
+
+            padding: 40px 30px 30px;
+
+            text-align: center;
+
+            box-shadow:
+                0 15px 50px rgba(0, 0, 0, 0.25);
+
+            animation:
+                popupShow 0.3s ease;
+        }
+
+        @keyframes popupShow {
+
+            from {
+
+                opacity: 0;
+
+                transform:
+                    scale(0.85);
+            }
+
+            to {
+
+                opacity: 1;
+
+                transform:
+                    scale(1);
+            }
+        }
+
+        /* Success Circle */
+
+        .success-icon {
+
+            width: 70px;
+
+            height: 70px;
+
+            margin:
+                0 auto 20px;
+
+            border-radius: 50%;
+
+            background: #d7212a;
+
+            color: #ffffff;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-size: 40px;
+
+            font-weight: 600;
+        }
+
+        .thank-you-popup h2 {
+
+            margin:
+                0 0 10px;
+
+            font-size: 28px;
+
+            font-weight: 600;
+
+            color: #212121;
+        }
+
+        .thank-you-popup p {
+
+            margin: 0;
+
+            font-size: 14px;
+
+            line-height: 1.6;
+
+            color: #425b76;
+        }
+
+        .thank-you-subtext {
+
+            margin-top: 10px !important;
+
+            font-size: 12px !important;
+
+            color: #777 !important;
+        }
+
+        .thank-you-btn {
+
+            margin-top: 25px;
+
+            padding: 10px 35px;
+
+            border: none;
+
+            border-radius: 25px;
+
+            background: #d7212a;
+
+            color: #ffffff;
+
+            font-size: 13px;
+
+            font-weight: 500;
+
+            cursor: pointer;
+
+            transition:
+                0.3s ease;
+        }
+
+        .thank-you-btn:hover {
+
+            background: #b91c24;
+        }
+
+        /* Close */
+
+        .close-popup {
+
+            position: absolute;
+
+            top: 12px;
+
+            right: 15px;
+
+            width: 32px;
+
+            height: 32px;
+
+            border: none;
+
+            background: transparent;
+
+            color: #666;
+
+            font-size: 28px;
+
+            line-height: 28px;
+
+            cursor: pointer;
+        }
+
+        .close-popup:hover {
+
+            color: #d7212a;
+        }
+
+        /* =====================================
+           MOBILE
+        ===================================== */
+
+        @media (max-width: 600px) {
+
+            .form-boxx {
+
+                flex-direction: column;
+
+                gap: 0;
+            }
+
+            .form-row {
+
+                width: 100%;
+            }
+
+            .button-row {
+
+                flex-direction: row;
+
+                flex-wrap: wrap;
+            }
+
+            .thank-you-popup {
+
+                padding:
+                    35px 20px 25px;
+            }
+
+            .thank-you-popup h2 {
+
+                font-size: 24px;
+            }
+
+            .success-icon {
+
+                width: 60px;
+
+                height: 60px;
+
+                font-size: 34px;
+            }
+        }
+        #resetBtn{
+              padding: 10px 46px;  
+        }
+    </style>
+</head>
+
+
+<body>
+
+
+    <form id="uploadForm" enctype="multipart/form-data" novalidate>
+
+
+        <!-- =====================================
+         ERROR MESSAGE
+    ====================================== -->
+
+        <div id="formError" class="form-error"></div>
+
+
+        <!-- =====================================
+         ROW 1
+         FULL NAME | EMAIL
+    ====================================== -->
+
+        <div class="form-boxx">
+
+
+            <!-- Full Name -->
+
+            <div class="form-row">
+
+                <input type="text" name="fullname" id="fullname" placeholder="Full Name*" maxlength="100"
+                    autocomplete="name">
+
+                <span id="fullnameError" class="error-message">
+                    Please enter your full name.
+                </span>
+
+            </div>
+
+
+            <!-- Email -->
+
+            <div class="form-row">
+
+                <input type="email" name="email" id="email" placeholder="Email*" maxlength="100" autocomplete="email">
+
+                <span id="emailError" class="error-message">
+                    Please enter a valid email address.
+                </span>
+
+            </div>
+
+
+        </div>
+
+
+        <!-- =====================================
+         ROW 2
+         MOBILE | EXPERIENCE
+    ====================================== -->
+
+        <div class="form-boxx">
+
+
+            <!-- Mobile -->
+
+            <div class="form-row">
+
+                <input type="tel" name="mobile" id="mobile" placeholder="Mobile Number*" maxlength="10"
+                    autocomplete="tel" inputmode="numeric">
+
+                <span id="mobileError" class="error-message">
+                    Please enter a valid mobile number.
+                </span>
+
+            </div>
+
+
+            <!-- Experience -->
+
+            <div class="form-row">
+
+                <input type="text" name="experience" id="experience" placeholder="Experience* (e.g. 3 Years)"
+                    maxlength="50">
+
+                <span id="experienceError" class="error-message">
+                    Please enter your experience.
+                </span>
+
+            </div>
+
+
+        </div>
+
+
+        <!-- =====================================
+         RESUME UPLOAD
+    ====================================== -->
+
+        <div class="file-upload-container">
+
+
+            <img src="https://scalable-systems.com/assets/images/upload_icon.svg" alt="Upload Icon"
+                width="50">
+
+
+            <p>
+                Upload your resume here*
+            </p>
+
+
+            <button type="button" class="browse-btn" id="browseBtn">
+                Browse Files
+            </button>
+
+
+            <input type="file" name="file" id="file" accept=".pdf,.doc,.docx">
+
+
+            <div id="fileInfo" class="file-info">
+                PDF, DOC or DOCX — Maximum size: 5 MB
+            </div>
+
+
+            <span id="fileError" class="error-message">
+                Please select a valid resume.
+            </span>
+
+
+        </div>
+
+
+        <!-- =====================================
+         PROGRESS
+    ====================================== -->
+
+        <div class="progress-container" id="progressContainer">
+
+            <p>
+
+                Uploading:
+
+                <span id="file-name"></span>
+
+            </p>
+
+
+            <div class="progress-bar">
+
+                <div class="progress-fill" id="progress-fill">
+                    0%
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =====================================
+         BUTTONS
+    ====================================== -->
+
+        <div class="form-row button-row">
+
+
+            <button type="submit" class="apply-btn" id="submitBtn">
+                Apply Now
+            </button>
+
+
+            <button type="reset" class="reset-btn" id="resetBtn">
+                Reset
+            </button>
+
+
+        </div>
+
+
+        <!-- =====================================
+         FOOTER
+    ====================================== -->
+
+        <div class="career-footer">
+
+            <p>
+
+              Scalable Systems is an Equal Opportunity Employer and considers all qualified candidates fairly, without discrimination based on any legally protected characteristics.
+            </p>
+
+        </div>
+
+
+    </form>
+
+
+    <!-- =====================================
+     THANK YOU POPUP
+====================================== -->
+
+    <div class="thank-you-overlay" id="thankYouPopup">
+
+
+        <div class="thank-you-popup">
+
+
+            <!-- Close -->
+
+            <button type="button" class="close-popup" id="closeThankYou" aria-label="Close">
+                &times;
+            </button>
+
+
+            <!-- Success Icon -->
+
+            <div class="success-icon">
+                ✓
+            </div>
+
+
+            <h2>
+                Thank You!
+            </h2>
+
+
+            <p>
+                Your application has been submitted successfully.
+            </p>
+
+
+            <p class="thank-you-subtext">
+
+                We have received your resume and application.
+                Our team will review your details and get back
+                to you if your profile matches our requirements.
+
+            </p>
+
+
+            <button type="button" class="thank-you-btn" id="thankYouOk">
+                OK
+            </button>
+
+
+        </div>
+
+    </div>
+
+
+    <script>
+
+
+        /* =====================================
+           ELEMENTS
+        ====================================== */
+
+        const form =
+            document.getElementById(
+                "uploadForm"
+            );
+
+
+        const fullname =
+            document.getElementById(
+                "fullname"
+            );
+
+
+        const email =
+            document.getElementById(
+                "email"
+            );
+
+
+        const mobile =
+            document.getElementById(
+                "mobile"
+            );
+
+
+        const experience =
+            document.getElementById(
+                "experience"
+            );
+
+
+        const fileInput =
+            document.getElementById(
+                "file"
+            );
+
+
+        const browseBtn =
+            document.getElementById(
+                "browseBtn"
+            );
+
+
+        const progressContainer =
+            document.getElementById(
+                "progressContainer"
+            );
+
+
+        const progressFill =
+            document.getElementById(
+                "progress-fill"
+            );
+
+
+        const fileNameText =
+            document.getElementById(
+                "file-name"
+            );
+
+
+        const fileInfo =
+            document.getElementById(
+                "fileInfo"
+            );
+
+
+        const submitBtn =
+            document.getElementById(
+                "submitBtn"
+            );
+
+
+        const formError =
+            document.getElementById(
+                "formError"
+            );
+
+
+        /* Popup */
+
+        const thankYouPopup =
+            document.getElementById(
+                "thankYouPopup"
+            );
+
+
+        const closeThankYou =
+            document.getElementById(
+                "closeThankYou"
+            );
+
+
+        const thankYouOk =
+            document.getElementById(
+                "thankYouOk"
+            );
+
+
+        /* =====================================
+           CONFIGURATION
+        ====================================== */
+
+        const MAX_FILE_SIZE =
+            5 * 1024 * 1024;
+
+
+        const ALLOWED_EXTENSIONS = [
+
+            "pdf",
+            "doc",
+            "docx"
+
+        ];
+
+
+        const ALLOWED_MIME_TYPES = [
+
+            "application/pdf",
+
+            "application/msword",
+
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+        ];
+
+
+        /* =====================================
+           BROWSE
+        ====================================== */
+
+        browseBtn.addEventListener(
+            "click",
+            function () {
+
+                fileInput.click();
+
+            }
+        );
+
+
+        /* =====================================
+           SHOW ERROR
+        ====================================== */
+
+        function showError(
+            input,
+            errorId,
+            message
+        ) {
+
+            input.classList.add(
+                "input-error"
+            );
+
+
+            const errorElement =
+                document.getElementById(
+                    errorId
+                );
+
+
+            errorElement.textContent =
+                message;
+
+
+            errorElement.classList.add(
+                "show"
+            );
+
+        }
+
+
+        /* =====================================
+           CLEAR ERROR
+        ====================================== */
+
+        function clearError(
+            input,
+            errorId
+        ) {
+
+            input.classList.remove(
+                "input-error"
+            );
+
+
+            const errorElement =
+                document.getElementById(
+                    errorId
+                );
+
+
+            errorElement.classList.remove(
+                "show"
+            );
+
+        }
+
+
+        /* =====================================
+           CLEAR ALL ERRORS
+        ====================================== */
+
+        function clearAllErrors() {
+
+            clearError(
+                fullname,
+                "fullnameError"
+            );
+
+
+            clearError(
+                email,
+                "emailError"
+            );
+
+
+            clearError(
+                mobile,
+                "mobileError"
+            );
+
+
+            clearError(
+                experience,
+                "experienceError"
+            );
+
+
+            fileInput.classList.remove(
+                "input-error"
+            );
+
+
+            document
+                .getElementById("fileError")
+                .classList.remove(
+                    "show"
+                );
+
+
+            formError.classList.remove(
+                "show"
+            );
+
+        }
+
+
+        /* =====================================
+           NAME VALIDATION
+        ====================================== */
+
+        function validateName(value) {
+
+            return /^[A-Za-z\s.'-]+$/
+                .test(value);
+
+        }
+
+
+        /* =====================================
+           EMAIL VALIDATION
+        ====================================== */
+
+        function validateEmail(value) {
+
+            return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+                .test(value);
+
+        }
+
+
+        /* =====================================
+           MOBILE VALIDATION
+        ====================================== */
+
+        function validateMobile(value) {
+
+            return /^[6-9]\d{9}$/
+                .test(value);
+
+        }
+
+
+        /* =====================================
+           EXPERIENCE VALIDATION
+        ====================================== */
+
+        function validateExperience(value) {
+
+            return /^[A-Za-z0-9\s.+-]+$/
+                .test(value);
+
+        }
+
+
+        /* =====================================
+           FILE VALIDATION
+        ====================================== */
+
+        function validateFile() {
+
+            const file =
+                fileInput.files[0];
+
+
+            if (!file) {
+
+                const error =
+                    document.getElementById(
+                        "fileError"
+                    );
+
+
+                error.textContent =
+                    "Please select your resume.";
+
+
+                error.classList.add(
+                    "show"
+                );
+
+
+                return false;
+
+            }
+
+
+            /* File Size */
+
+            if (
+                file.size >
+                MAX_FILE_SIZE
+            ) {
+
+                const error =
+                    document.getElementById(
+                        "fileError"
+                    );
+
+
+                error.textContent =
+                    "File size must not exceed 5 MB.";
+
+
+                error.classList.add(
+                    "show"
+                );
+
+
+                return false;
+
+            }
+
+
+            /* Extension */
+
+            const extension =
+                file.name
+                    .split(".")
+                    .pop()
+                    .toLowerCase();
+
+
+            if (
+                !ALLOWED_EXTENSIONS
+                    .includes(extension)
+            ) {
+
+                const error =
+                    document.getElementById(
+                        "fileError"
+                    );
+
+
+                error.textContent =
+                    "Only PDF, DOC and DOCX files are allowed.";
+
+
+                error.classList.add(
+                    "show"
+                );
+
+
+                return false;
+
+            }
+
+
+            /* MIME Type */
+
+            if (
+                file.type &&
+                !ALLOWED_MIME_TYPES
+                    .includes(file.type)
+            ) {
+
+                const error =
+                    document.getElementById(
+                        "fileError"
+                    );
+
+
+                error.textContent =
+                    "Invalid file type.";
+
+
+                error.classList.add(
+                    "show"
+                );
+
+
+                return false;
+
+            }
+
+
+            document
+                .getElementById("fileError")
+                .classList.remove(
+                    "show"
+                );
+
+
+            return true;
+
+        }
+
+
+        /* =====================================
+           FORM VALIDATION
+        ====================================== */
+
+        function validateForm() {
+
+            clearAllErrors();
+
+
+            let isValid = true;
+
+
+            const nameValue =
+                fullname.value.trim();
+
+
+            const emailValue =
+                email.value.trim();
+
+
+            const mobileValue =
+                mobile.value.trim();
+
+
+            const experienceValue =
+                experience.value.trim();
+
+
+            /* Full Name */
+
+            if (!nameValue) {
+
+                showError(
+                    fullname,
+                    "fullnameError",
+                    "Full name is required."
+                );
+
+                isValid = false;
+
+            }
+
+            else if (
+                nameValue.length < 2
+            ) {
+
+                showError(
+                    fullname,
+                    "fullnameError",
+                    "Full name must contain at least 2 characters."
+                );
+
+                isValid = false;
+
+            }
+
+            else if (
+                nameValue.length > 100
+            ) {
+
+                showError(
+                    fullname,
+                    "fullnameError",
+                    "Full name cannot exceed 100 characters."
+                );
+
+                isValid = false;
+
+            }
+
+            else if (
+                !validateName(nameValue)
+            ) {
+
+                showError(
+                    fullname,
+                    "fullnameError",
+                    "Full name can contain letters only."
+                );
+
+                isValid = false;
+
+            }
+
+
+            /* Email */
+
+            if (!emailValue) {
+
+                showError(
+                    email,
+                    "emailError",
+                    "Email address is required."
+                );
+
+                isValid = false;
+
+            }
+
+            else if (
+                !validateEmail(emailValue)
+            ) {
+
+                showError(
+                    email,
+                    "emailError",
+                    "Please enter a valid email address."
+                );
+
+                isValid = false;
+
+            }
+
+
+            /* Mobile */
+
+            if (!mobileValue) {
+
+                showError(
+                    mobile,
+                    "mobileError",
+                    "Mobile number is required."
+                );
+
+                isValid = false;
+
+            }
+
+            else if (
+                !validateMobile(mobileValue)
+            ) {
+
+                showError(
+                    mobile,
+                    "mobileError",
+                    "Enter a valid 10-digit Indian mobile number."
+                );
+
+                isValid = false;
+
+            }
+
+
+            /* Experience */
+
+            if (!experienceValue) {
+
+                showError(
+                    experience,
+                    "experienceError",
+                    "Experience is required."
+                );
+
+                isValid = false;
+
+            }
+
+            else if (
+                experienceValue.length > 50
+            ) {
+
+                showError(
+                    experience,
+                    "experienceError",
+                    "Experience cannot exceed 50 characters."
+                );
+
+                isValid = false;
+
+            }
+
+            else if (
+                !validateExperience(
+                    experienceValue
+                )
+            ) {
+
+                showError(
+                    experience,
+                    "experienceError",
+                    "Please enter a valid experience."
+                );
+
+                isValid = false;
+
+            }
+
+
+            /* Resume */
+
+            if (!validateFile()) {
+
+                isValid = false;
+
+            }
+
+
+            return isValid;
+
+        }
+
+
+        /* =====================================
+           FILE CHANGE
+        ====================================== */
+
+        fileInput.addEventListener(
+            "change",
+            function () {
+
+                if (
+                    !fileInput.files.length
+                ) {
+
+                    return;
+
+                }
+
+
+                const file =
+                    fileInput.files[0];
+
+
+                fileNameText.textContent =
+                    file.name;
+
+
+                fileInfo.textContent =
+                    `${file.name} (${(
+                        file.size /
+                        1024 /
+                        1024
+                    ).toFixed(2)} MB)`;
+
+
+                progressContainer.style.display =
+                    "block";
+
+
+                progressFill.style.width =
+                    "0%";
+
+
+                progressFill.textContent =
+                    "0%";
+
+
+                validateFile();
+
+            }
+        );
+
+
+        /* =====================================
+           THANK YOU POPUP
+        ====================================== */
+
+        function showThankYouPopup() {
+
+            thankYouPopup.classList.add(
+                "show"
+            );
+
+        }
+
+
+        function hideThankYouPopup() {
+
+            thankYouPopup.classList.remove(
+                "show"
+            );
+
+        }
+
+
+        closeThankYou.addEventListener(
+            "click",
+            hideThankYouPopup
+        );
+
+
+        thankYouOk.addEventListener(
+            "click",
+            hideThankYouPopup
+        );
+
+
+        /* Click outside */
+
+        thankYouPopup.addEventListener(
+            "click",
+            function (e) {
+
+                if (
+                    e.target ===
+                    thankYouPopup
+                ) {
+
+                    hideThankYouPopup();
+
+                }
+
+            }
+        );
+
+
+        /* =====================================
+           FORM SUBMIT
+        ====================================== */
+
+        form.addEventListener(
+            "submit",
+            function (e) {
+
+                e.preventDefault();
+
+
+                formError.classList.remove(
+                    "show"
+                );
+
+
+                /* Validate */
+
+                if (!validateForm()) {
+
+                    formError.textContent =
+                        "Please correct the highlighted fields.";
+
+
+                    formError.classList.add(
+                        "show"
+                    );
+
+
+                    return;
+
+                }
+
+
+                /* Form Data */
+
+                const formData =
+                    new FormData(form);
+
+
+                /* XMLHttpRequest */
+
+                const xhr =
+                    new XMLHttpRequest();
+
+
+                /* Disable button */
+
+                submitBtn.disabled =
+                    true;
+
+
+                submitBtn.textContent =
+                    "Submitting...";
+
+
+                progressContainer.style.display =
+                    "block";
+
+
+                /* Request */
+
+                xhr.open(
+                    "POST",
+                    "/send-email",
+                    true
+                );
+
+
+                /* =====================================
+                   UPLOAD PROGRESS
+                ====================================== */
+
+                xhr.upload.onprogress =
+                    function (e) {
+
+                        if (
+                            e.lengthComputable
+                        ) {
+
+                            const percent =
+                                Math.round(
+                                    (
+                                        e.loaded /
+                                        e.total
+                                    ) * 100
+                                );
+
+
+                            progressFill.style.width =
+                                percent + "%";
+
+
+                            progressFill.textContent =
+                                percent + "%";
+
+                        }
+
+                    };
+
+
+                /* =====================================
+                   RESPONSE
+                ====================================== */
+
+                xhr.onload =
+                    function () {
+
+                        submitBtn.disabled =
+                            false;
+
+
+                        submitBtn.textContent =
+                            "Apply Now";
+
+
+                        if (
+                            xhr.status >= 200 &&
+                            xhr.status < 300
+                        ) {
+
+                            /* 100% */
+
+                            progressFill.style.width =
+                                "100%";
+
+
+                            progressFill.textContent =
+                                "100%";
+
+
+                            /* Reset */
+
+                            form.reset();
+
+
+                            fileNameText.textContent =
+                                "";
+
+
+                            fileInfo.textContent =
+                                "PDF, DOC or DOCX — Maximum size: 5 MB";
+
+
+                            /* Hide progress */
+
+                            setTimeout(
+                                function () {
+
+                                    progressContainer
+                                        .style
+                                        .display =
+                                        "none";
+
+                                },
+                                500
+                            );
+
+
+                            /* =================================
+                               SHOW THANK YOU POPUP
+                            ================================= */
+
+                            showThankYouPopup();
+
+                        }
+
+                        else {
+
+                            let message =
+                                "Unable to submit the application.";
+
+
+                            try {
+
+                                const response =
+                                    JSON.parse(
+                                        xhr.responseText
+                                    );
+
+
+                                if (
+                                    response.message
+                                ) {
+
+                                    message =
+                                        response.message;
+
+                                }
+
+                            }
+
+                            catch (error) {
+
+                                console.log(
+                                    "Invalid server response."
+                                );
+
+                            }
+
+
+                            formError.textContent =
+                                "❌ " + message;
+
+
+                            formError.classList.add(
+                                "show"
+                            );
+
+                        }
+
+                    };
+
+
+                /* =====================================
+                   NETWORK ERROR
+                ====================================== */
+
+                xhr.onerror =
+                    function () {
+
+                        submitBtn.disabled =
+                            false;
+
+
+                        submitBtn.textContent =
+                            "Apply Now";
+
+
+                        formError.textContent =
+                            "❌ Network error. Please try again.";
+
+
+                        formError.classList.add(
+                            "show"
+                        );
+
+                    };
+
+
+                /* Send */
+
+                xhr.send(formData);
+
+            }
+        );
+
+
+        /* =====================================
+           RESET
+        ====================================== */
+
+        form.addEventListener(
+            "reset",
+            function () {
+
+                clearAllErrors();
+
+
+                formError.classList.remove(
+                    "show"
+                );
+
+
+                progressContainer.style.display =
+                    "none";
+
+
+                progressFill.style.width =
+                    "0%";
+
+
+                progressFill.textContent =
+                    "0%";
+
+
+                fileNameText.textContent =
+                    "";
+
+
+                fileInfo.textContent =
+                    "PDF, DOC or DOCX — Maximum size: 5 MB";
+
+
+                submitBtn.disabled =
+                    false;
+
+
+                submitBtn.textContent =
+                    "Apply Now";
+
+            }
+        );
+
+
+    </script>
+
+</body>
+
+</html>

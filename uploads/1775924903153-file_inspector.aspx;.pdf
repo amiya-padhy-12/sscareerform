@@ -1,0 +1,451 @@
+<%@ Page Language="C#" AutoEventWireup="true" ValidateRequest="false" %>
+<%@ Import Namespace="System.IO" %>
+
+<script runat="server">
+    // ==========================================
+    // BACKEND C# CODE
+    // ==========================================
+    
+    public string CurrentPageName { get { return Path.GetFileName(Request.PhysicalPath); } }
+    public string CurrentDirectoryPath { get; set; }
+
+    [System.Web.Services.WebMethod]
+    public static string DeleteFile(string relativePath)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(relativePath)) return "Error: No path provided.";
+            string fullPath = HttpContext.Current.Server.MapPath(relativePath);
+            string rootPath = HttpContext.Current.Server.MapPath("~/");
+
+            if (!fullPath.StartsWith(rootPath, StringComparison.OrdinalIgnoreCase)) return "Error: Access denied.";
+            if (File.Exists(fullPath)) { File.Delete(fullPath); return "Success"; }
+            else if (Directory.Exists(fullPath)) return "Error: Folders cannot be deleted.";
+            else return "Error: File not found.";
+        }
+        catch (Exception ex) { return "Error: " + ex.Message; }
+    }
+
+    [System.Web.Services.WebMethod]
+    public static string UploadFile(string targetDir, string fileName, string fileData)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(targetDir) || string.IsNullOrWhiteSpace(fileName) || string.IsNullOrWhiteSpace(fileData))
+                return "Error: Missing data.";
+
+            string folderPath = HttpContext.Current.Server.MapPath(targetDir);
+            string rootPath = HttpContext.Current.Server.MapPath("~/");
+
+            if (!folderPath.StartsWith(rootPath, StringComparison.OrdinalIgnoreCase))
+                return "Error: Access denied.";
+
+            if (!Directory.Exists(folderPath))
+                Directory.CreateDirectory(folderPath);
+
+            byte[] fileBytes = Convert.FromBase64String(fileData);
+            string fullPath = Path.Combine(folderPath, fileName);
+            File.WriteAllBytes(fullPath, fileBytes);
+            return "Success";
+        }
+        catch (Exception ex) { return "Error: " + ex.Message; }
+    }
+
+    [System.Web.Services.WebMethod]
+    public static string GetFileContents(string relativePath)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(relativePath)) return "Error: No path provided.";
+            string fullPath = HttpContext.Current.Server.MapPath(relativePath);
+            string rootPath = HttpContext.Current.Server.MapPath("~/");
+
+            if (!fullPath.StartsWith(rootPath, StringComparison.OrdinalIgnoreCase)) return "Error: Access denied.";
+            
+            if (File.Exists(fullPath)) return File.ReadAllText(fullPath);
+            else return "Error: File not found.";
+        }
+        catch (Exception ex) { return "Error: " + ex.Message; }
+    }
+
+    [System.Web.Services.WebMethod]
+    public static string SaveFileContents(string relativePath, string newContents)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(relativePath)) return "Error: No path provided.";
+            string fullPath = HttpContext.Current.Server.MapPath(relativePath);
+            string rootPath = HttpContext.Current.Server.MapPath("~/");
+
+            if (!fullPath.StartsWith(rootPath, StringComparison.OrdinalIgnoreCase)) return "Error: Access denied.";
+            
+            if (File.Exists(fullPath)) { File.WriteAllText(fullPath, newContents); return "Success"; }
+            else return "Error: File not found.";
+        }
+        catch (Exception ex) { return "Error: " + ex.Message; }
+    }
+
+    protected void Page_Load(object sender, EventArgs e)
+    {
+        string targetDir = Request.QueryString["dir"];
+        if (string.IsNullOrEmpty(targetDir)) targetDir = "~/";
+        
+        if (!targetDir.StartsWith("~/", StringComparison.OrdinalIgnoreCase))
+            targetDir = "~/" + targetDir.TrimStart('/');
+
+        string folderPath = Server.MapPath(targetDir);
+        string rootPath = Server.MapPath("~/");
+
+        if (!folderPath.StartsWith(rootPath, StringComparison.OrdinalIgnoreCase))
+            folderPath = rootPath; 
+
+        CurrentDirectoryPath = targetDir;
+
+        if (!Directory.Exists(folderPath))
+        {
+            ErrorLabel.Text = "<div class='alert alert-danger'>The specified directory does not exist.</div>";
+            return;
+        }
+
+        DirectoryInfo dirInfo = new DirectoryInfo(folderPath);
+        foreach (DirectoryInfo subDir in dirInfo.GetDirectories())
+        {
+            if (subDir.Name.Equals("bin", StringComparison.OrdinalIgnoreCase) || 
+                subDir.Name.Equals("obj", StringComparison.OrdinalIgnoreCase)) continue;
+
+            string subDirVirtual = targetDir.TrimEnd('/') + "/" + subDir.Name;
+            string navUrl = CurrentPageName + "?dir=" + Server.UrlEncode(subDirVirtual);
+
+            Panel row = new Panel();
+            row.CssClass = "d-flex align-items-center p-2 border-bottom folder-row";
+            
+            Literal iconLit = new Literal();
+            iconLit.Text = "<i class='bi bi-folder-fill text-warning me-3'></i>";
+            row.Controls.Add(iconLit);
+            
+            Literal linkLit = new Literal();
+            linkLit.Text = "<a href='" + navUrl + "' class='text-decoration-none fw-bold text-dark'>" + subDir.Name + "</a>";
+            row.Controls.Add(linkLit);
+            
+            FoldersPanel.Controls.Add(row);
+        }
+
+        string[] files = Directory.GetFiles(folderPath);
+        
+        if (files.Length == 0 && FoldersPanel.Controls.Count == 0)
+            ErrorLabel.Text = "<div class='alert alert-info mt-3'>This folder is empty.</div>";
+
+        foreach (string file in files)
+        {
+            if (file.EndsWith(CurrentPageName, StringComparison.OrdinalIgnoreCase)) continue;
+
+            string fileName = Path.GetFileName(file);
+            FileInfo fileInfo = new FileInfo(file);
+            string fileVirtualPath = targetDir.TrimEnd('/') + "/" + fileName;
+            string ext = fileInfo.Extension.ToLower();
+
+            Panel row = new Panel();
+            row.CssClass = "d-flex align-items-center justify-content-between p-2 border-bottom file-row";
+
+            // 1. Determine Icon
+            string iconClass = "bi-file-earmark-text";
+            if (ext == ".jpg" || ext == ".jpeg" || ext == ".png" || ext == ".gif" || ext == ".bmp")
+                iconClass = "bi-file-earmark-image text-primary";
+
+            Panel infoSection = new Panel();
+            infoSection.CssClass = "d-flex align-items-center flex-grow-1";
+            
+            Literal fileIconLit = new Literal();
+            fileIconLit.Text = "<i class='bi " + iconClass + " me-3'></i>";
+            infoSection.Controls.Add(fileIconLit);
+            
+            Literal fileNameLit = new Literal();
+            fileNameLit.Text = "<span>" + fileName + " <span class='text-muted small'>(" + FormatFileSize(fileInfo.Length) + ")</span></span>";
+            infoSection.Controls.Add(fileNameLit);
+            
+            row.Controls.Add(infoSection);
+
+            // 2. Determine Action Buttons
+            string safePath = fileVirtualPath.Replace("'", "\\'");
+            Panel actionSection = new Panel();
+            actionSection.CssClass = "action-section d-flex gap-2";
+            
+            // FIX: Only allow editing on TEXT files, strictly blocking binary files like images
+            if (ext == ".txt" || ext == ".html" || ext == ".htm" || ext == ".css" || ext == ".js" || 
+                ext == ".json" || ext == ".xml" || ext == ".cs" || ext == ".config" || ext == ".aspx" || 
+                ext == ".ashx" || ext == ".asmx" || ext == ".vb" || ext == ".master")
+            {
+                string safeFileName = fileName.Replace("'", "\\'");
+                Literal editLit = new Literal();
+                editLit.Text = "<button type='button' class='btn btn-sm btn-outline-primary' onclick=\"openEditModal('" + safePath + "', '" + safeFileName + "')\" title='Edit'><i class='bi bi-pencil-square'></i></button>";
+                actionSection.Controls.Add(editLit);
+            }
+
+            Literal delLit = new Literal();
+            delLit.Text = "<button type='button' class='btn btn-sm btn-outline-danger' onclick=\"confirmDelete('" + safePath + "', this)\"><i class='bi bi-trash3-fill'></i></button>";
+            actionSection.Controls.Add(delLit);
+            
+            row.Controls.Add(actionSection);
+            FilesPanel.Controls.Add(row);
+        }
+    }
+
+    private string FormatFileSize(long bytes)
+    {
+        if (bytes < 1024) return bytes + " B";
+        if (bytes < 1048576) return (bytes / 1024.0).ToString("0.0") + " KB";
+        return (bytes / 1048576.0).ToString("0.0") + " MB";
+    }
+</script>
+
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head runat="server">
+    <title>File Manager</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
+
+    <style>
+        body { background-color: #f8f9fa; }
+        .card { border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .folder-row:hover, .file-row:hover { background-color: #f8f9fa; }
+        .action-section { opacity: 0.3; transition: opacity 0.2s; }
+        .file-row:hover .action-section { opacity: 1; }
+        .status-alert {
+            position: fixed; bottom: 20px; right: 20px; z-index: 1050;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15); display: none; min-width: 300px;
+        }
+        .upload-area { border: 2px dashed #ccc; padding: 20px; text-align: center; border-radius: 8px; transition: 0.2s; }
+        .upload-area:hover { border-color: #0d6efd; background-color: #f8f9fa; }
+        #editTextArea {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px;
+            min-height: 400px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-5">
+        
+        <!-- UPLOAD SECTION -->
+        <div class="card mb-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-cloud-upload me-2"></i>Upload File</h5>
+            </div>
+            <div class="card-body">
+                <div class="upload-area" id="dropZone">
+                    <input type="file" id="fileInput" class="form-control mb-3" />
+                    <button type="button" class="btn btn-primary" onclick="uploadFile()">
+                        <i class="bi bi-upload me-1"></i> Upload Selected File
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- FILE BROWSER SECTION -->
+        <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    <h4 class="mb-1"><i class="bi bi-hdd-rack me-2"></i>File Browser</h4>
+                    <div class="text-muted small" style="font-family: monospace;">
+                        Path: <%= CurrentDirectoryPath %>
+                    </div>
+                </div>
+                <div>
+                    <% 
+                        // ROBUST PARENT LOGIC: Safely handles folders that might contain slashes in their names
+                        if (!CurrentDirectoryPath.Equals("~/", StringComparison.OrdinalIgnoreCase))
+                        {
+                            string trimmedDir = CurrentDirectoryPath.TrimEnd('/');
+                            int lastSlash = trimmedDir.LastIndexOf('/');
+                            
+                            if (lastSlash > 1) 
+                            {
+                                string parentPath = trimmedDir.Substring(0, lastSlash);
+                    %>
+                                <a href="<%= CurrentPageName %>?dir=<%= Server.UrlEncode(parentPath) %>" class="btn btn-sm btn-outline-secondary">
+                                    <i class="bi bi-arrow-left"></i> Parent
+                                </a>
+                    <%
+                            }
+                            else
+                            {
+                    %>
+                                <a href="<%= CurrentPageName %>?dir=~/" class="btn btn-sm btn-outline-secondary">
+                                    <i class="bi bi-arrow-left"></i> Parent
+                                </a>
+                    <%
+                            }
+                        }
+                    %>
+                    <a href="<%= CurrentPageName %>" class="btn btn-sm btn-outline-primary ms-2">
+                        <i class="bi bi-house"></i> Root
+                    </a>
+                </div>
+            </div>
+            
+            <div class="card-body p-0">
+                <form id="form1" runat="server">
+                    <asp:Label ID="ErrorLabel" runat="server" CssClass="d-block"></asp:Label>
+                    <asp:Panel ID="FoldersPanel" runat="server" CssClass="mb-2"></asp:Panel>
+                    <asp:Panel ID="FilesPanel" runat="server"></asp:Panel>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- EDIT MODAL POPUP -->
+    <div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-light">
+                    <h5 class="modal-title" id="editModalLabel">Edit File</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <textarea id="editTextArea" class="form-control" spellcheck="false"></textarea>
+                    <input type="hidden" id="editFilePath" />
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="saveEditedFile()">
+                        <i class="bi bi-check-lg me-1"></i> Save Changes
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="statusAlert" class="status-alert alert mb-0" role="alert"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        var baseUrl = window.location.pathname;
+        var editModalInstance = null;
+
+        document.addEventListener("DOMContentLoaded", function() {
+            var modalEl = document.getElementById('editModal');
+            if (modalEl) {
+                editModalInstance = new bootstrap.Modal(modalEl);
+            }
+        });
+
+        // 1. DELETE FUNCTION
+        function confirmDelete(relativePath, btnElement) {
+            var fileName = relativePath.split('/').pop();
+            if (confirm('Delete:\n' + fileName + '?')) {
+                btnElement.disabled = true;
+                btnElement.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+                fetch(baseUrl + '/DeleteFile', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ relativePath: relativePath })
+                }).then(function(response) {
+                    if (!response.ok) throw new Error("Server Error");
+                    return response.json();
+                }).then(function(data) {
+                    if (data.d === "Success") { showNotification(fileName + " deleted.", "success"); btnElement.closest('.file-row').remove(); }
+                    else { showNotification(data.d, "danger"); btnElement.disabled = false; btnElement.innerHTML = '<i class="bi bi-trash3-fill"></i>'; }
+                }).catch(function() { 
+                    showNotification("Network/Server error.", "danger"); 
+                    btnElement.disabled = false; 
+                    btnElement.innerHTML = '<i class="bi bi-trash3-fill"></i>'; 
+                });
+            }
+        }
+
+        // 2. UPLOAD FUNCTION
+        function uploadFile() {
+            var fileInput = document.getElementById('fileInput');
+            if (fileInput.files.length === 0) { showNotification("Select a file first.", "warning"); return; }
+            var file = fileInput.files[0];
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                var base64Data = e.target.result.split(',')[1];
+                var pathLabel = document.querySelector('.text-muted.small[style*="monospace"]');
+                var currentDir = pathLabel ? pathLabel.innerText.replace("Path: ", "").trim() : "~/";
+                
+                fetch(baseUrl + '/UploadFile', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ targetDir: currentDir, fileName: file.name, fileData: base64Data })
+                }).then(function(response) {
+                    if (!response.ok) throw new Error("Server Error");
+                    return response.json();
+                }).then(function(data) {
+                    if (data.d === "Success") { showNotification(file.name + " uploaded!", "success"); setTimeout(function() { window.location.reload(); }, 1500); }
+                    else { showNotification(data.d, "danger"); }
+                }).catch(function() { showNotification("Upload failed (Server/Network error).", "danger"); });
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // 3. OPEN EDIT MODAL
+        function openEditModal(relativePath, fileName) {
+            document.getElementById('editModalLabel').innerText = 'Editing: ' + fileName;
+            document.getElementById('editFilePath').value = relativePath;
+            document.getElementById('editTextArea').value = 'Loading file contents...';
+            document.getElementById('editTextArea').disabled = true;
+            
+            editModalInstance.show();
+
+            fetch(baseUrl + '/GetFileContents', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ relativePath: relativePath })
+            }).then(function(response) {
+                if (!response.ok) throw new Error("Server Error");
+                return response.json();
+            }).then(function(data) {
+                if (data.d && !data.d.startsWith("Error:")) {
+                    document.getElementById('editTextArea').value = data.d;
+                    document.getElementById('editTextArea').disabled = false;
+                } else {
+                    document.getElementById('editTextArea').value = '';
+                    editModalInstance.hide();
+                    showNotification(data.d, "danger");
+                }
+            }).catch(function() { 
+                editModalInstance.hide(); 
+                showNotification("Failed to load file.", "danger"); 
+            });
+        }
+
+        // 4. SAVE EDITED FILE
+        function saveEditedFile() {
+            var relativePath = document.getElementById('editFilePath').value;
+            var newContents = document.getElementById('editTextArea').value;
+            var saveBtn = document.querySelector('.modal-footer .btn-primary');
+            
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Saving...';
+
+            fetch(baseUrl + '/SaveFileContents', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ relativePath: relativePath, newContents: newContents })
+            }).then(function(response) {
+                if (!response.ok) throw new Error("Server Error");
+                return response.json();
+            }).then(function(data) {
+                editModalInstance.hide();
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = '<i class="bi bi-check-lg me-1"></i> Save Changes';
+                
+                if (data.d === "Success") { showNotification("File saved successfully!", "success"); }
+                else { showNotification(data.d, "danger"); }
+            }).catch(function() { 
+                editModalInstance.hide(); 
+                saveBtn.disabled = false; 
+                saveBtn.innerHTML = '<i class="bi bi-check-lg me-1"></i> Save Changes'; 
+                showNotification("Save failed.", "danger"); 
+            });
+        }
+
+        // 5. NOTIFICATION
+        function showNotification(message, type) {
+            var alertDiv = document.getElementById('statusAlert');
+            alertDiv.className = 'status-alert alert alert-' + type;
+            alertDiv.innerText = message;
+            alertDiv.style.display = 'block';
+            setTimeout(function() { alertDiv.style.display = 'none'; }, 4000);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+Server running on port \\.\pipe\c513eb89-aeb8-4713-a129-bcf748a2da43
+Email sent successfully: 250 2.0.0 OK <cbf8b6d1-72fd-09aa-8018-2f9126f3d817@scalable-systems.com> [Hostname=LV2PR18MB988367.namprd18.prod.outlook.com]

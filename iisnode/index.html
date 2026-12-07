@@ -1,0 +1,87 @@
+<html>
+<head>
+    <title>iisnode logs</title>
+    <style type="text/css">
+        body
+        {
+            font-family: "Trebuchet MS" , Arial, Helvetica, sans-serif;
+        }
+        table
+        {
+            border-collapse: collapse;
+        }
+        td, th
+        {
+            border: 1px solid lightgray;
+            padding: 3px 7px 2px 7px;
+        }
+        th
+        {
+            text-align: left;
+            padding-top: 5px;
+            padding-bottom: 4px;
+            background-color: Gray;
+            color: #ffffff;
+        }
+        td.stderr
+        {
+            color: Red;
+        }
+    </style>
+</head>
+<body>
+    <table id="logFilesTable">
+        <tr>
+            <th>
+                Computer name
+            </th>
+            <th>
+                PID
+            </th>
+            <th>
+                Type
+            </th>
+            <th>
+                Created
+            </th>
+            <th>
+                Link
+            </th>
+        </tr>
+    </table>
+    <p id="lastUpdated"></p>
+    <script type="text/javascript">
+
+        // this is replaced with actual data at runtime by code in interceptor.js
+        var logFiles = [{"file":"ScalableHealth-11188-stderr-1796389821336.txt","computername":"ScalableHealth","pid":11188,"type":"stderr","created":1796389821336},{"file":"ScalableHealth-11188-stdout-1796389821307.txt","computername":"ScalableHealth","pid":11188,"type":"stdout","created":1796389821307},{"file":"ScalableHealth-1912-stderr-1796579329919.txt","computername":"ScalableHealth","pid":1912,"type":"stderr","created":1796579329919},{"file":"ScalableHealth-1912-stdout-1796579329910.txt","computername":"ScalableHealth","pid":1912,"type":"stdout","created":1796579329910},{"file":"ScalableHealth-3344-stderr-1796293517408.txt","computername":"ScalableHealth","pid":3344,"type":"stderr","created":1796293517408},{"file":"ScalableHealth-3344-stdout-1796293517401.txt","computername":"ScalableHealth","pid":3344,"type":"stdout","created":1796293517401},{"file":"ScalableHealth-4188-stderr-1796591083764.txt","computername":"ScalableHealth","pid":4188,"type":"stderr","created":1796591083764},{"file":"ScalableHealth-4188-stdout-1796591083758.txt","computername":"ScalableHealth","pid":4188,"type":"stdout","created":1796591083758},{"file":"ScalableHealth-5008-stderr-1796279708191.txt","computername":"ScalableHealth","pid":5008,"type":"stderr","created":1796279708191},{"file":"ScalableHealth-5008-stdout-1796279708185.txt","computername":"ScalableHealth","pid":5008,"type":"stdout","created":1796279708185},{"file":"ScalableHealth-5476-stderr-1796300716011.txt","computername":"ScalableHealth","pid":5476,"type":"stderr","created":1796300716011},{"file":"ScalableHealth-5476-stdout-1796300716004.txt","computername":"ScalableHealth","pid":5476,"type":"stdout","created":1796300716004},{"file":"ScalableHealth-6164-stderr-1796287614556.txt","computername":"ScalableHealth","pid":6164,"type":"stderr","created":1796287614556},{"file":"ScalableHealth-6164-stdout-1796287614547.txt","computername":"ScalableHealth","pid":6164,"type":"stdout","created":1796287614547},{"file":"ScalableHealth-6388-stderr-1796302331300.txt","computername":"ScalableHealth","pid":6388,"type":"stderr","created":1796302331300},{"file":"ScalableHealth-6388-stdout-1796302331295.txt","computername":"ScalableHealth","pid":6388,"type":"stdout","created":1796302331295},{"file":"ScalableHealth-6444-stderr-1796290038423.txt","computername":"ScalableHealth","pid":6444,"type":"stderr","created":1796290038423},{"file":"ScalableHealth-6444-stdout-1796290038407.txt","computername":"ScalableHealth","pid":6444,"type":"stdout","created":1796290038407},{"file":"ScalableHealth-7204-stderr-1796297473026.txt","computername":"ScalableHealth","pid":7204,"type":"stderr","created":1796297473026},{"file":"ScalableHealth-7204-stdout-1796297473021.txt","computername":"ScalableHealth","pid":7204,"type":"stdout","created":1796297473021},{"file":"ScalableHealth-7816-stderr-1796281405058.txt","computername":"ScalableHealth","pid":7816,"type":"stderr","created":1796281405058},{"file":"ScalableHealth-7816-stdout-1796281405053.txt","computername":"ScalableHealth","pid":7816,"type":"stdout","created":1796281405053}];
+        var lastUpdated = 1796591084163;
+        var date = new Date();
+
+        date.setTime(lastUpdated);
+        document.getElementById('lastUpdated').innerHTML = 'Index was last updated ' + date;
+
+        logFiles.sort(function (a, b) {
+            return b.created - a.created;
+        });
+
+        var logFilesTable = document.getElementById("logFilesTable");
+        for (var i = 0; i < logFiles.length; i++) {
+            var logFile = logFiles[i];
+            date.setTime(logFile.created);
+            var row = logFilesTable.insertRow(-1);
+            var computerNameCell = row.insertCell(0);
+            var pidCell = row.insertCell(1);
+            var typeCell = row.insertCell(2);
+            var dateCell = row.insertCell(3);
+            var logCell = row.insertCell(4);
+            computerNameCell.innerHTML = logFile.computername;
+            pidCell.innerHTML = logFile.pid.toString();
+            typeCell.innerHTML = logFile.type;
+            typeCell.setAttribute('class', logFile.type);
+            dateCell.innerHTML = date.toString();
+            logCell.innerHTML = '<a href="' + logFile.file + '">log</a>';
+        };
+
+    </script>
+</body>
+</html>
